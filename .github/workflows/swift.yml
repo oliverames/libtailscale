@@ -1,13 +1,21 @@
 name: swift
 
-on: [push]
+on: [push, workflow_dispatch]
 
 jobs:
   build:
 
-    runs-on: macos-15
+    # xcode-27 is GitHub's newest macOS image (macOS 27); macos-latest is still macOS 26.
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v3
+
+      - name: Use the newest Xcode on the runner
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          sw_vers
+          DEVELOPER_DIR="$xcode/Contents/Developer" xcodebuild -version
 
       - name: Set up Go
         uses: actions/setup-go@v3
